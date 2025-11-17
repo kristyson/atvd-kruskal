@@ -3,14 +3,26 @@
 #include <stdlib.h>
 #include "../set/set.h"
 
+#define MAX_EDGES ((MAX_VERTICES * (MAX_VERTICES - 1)) / 2)
+
 Aresta mst[MAX_VERTICES * MAX_VERTICES];
 int mst_count = 0;
 
 void mst_kruskal(Grafo *grafo, Aresta* edges) {
+    (void)grafo; // grafo não é necessário diretamente, mas mantemos a assinatura
+
+    if (!edges) {
+        mst_count = 0;
+        return;
+    }
+
     make_set();
     mst_count = 0;
 
-    int total = MAX_VERTICES * MAX_VERTICES;
+    int total = 0;
+    while (edges[total].source != -1 && total < MAX_EDGES) {
+        total++;
+    }
 
     for (int i = 0; i < total && mst_count < MAX_VERTICES - 1; i++) {
         if (edges[i].weight == -1) {
@@ -20,12 +32,10 @@ void mst_kruskal(Grafo *grafo, Aresta* edges) {
         int u = edges[i].source;
         int v = edges[i].destination;
 
-        // Try processing all edges regardless of direction
         int set_u = find_set(u);
         int set_v = find_set(v);
 
         if (set_u != set_v) {
-            // Always store with smaller vertex first for consistency
             if (u < v) {
                 mst[mst_count].source = u;
                 mst[mst_count].destination = v;

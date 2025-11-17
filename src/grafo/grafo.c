@@ -47,26 +47,26 @@ bool addWeightedEdge(Grafo *grafo, int source, int destination, int weight) {
  *  - último elemento é sentinel: source = -1
  */
 Aresta* fillEdges(Grafo *grafo) {
-    int total = MAX_VERTICES * MAX_VERTICES;
-    Aresta* edges = calloc(total, sizeof(Aresta));
-    
+    if (!grafo) return NULL;
+
+    int total = MAX_EDGES + 1; // +1 for sentinel
+    Aresta *edges = calloc(total, sizeof(Aresta));
     if (!edges) return NULL;
 
     int k = 0;
     for (int i = 0; i < MAX_VERTICES; i++) {
-        for (int j = 0; j < MAX_VERTICES; j++) {
+        for (int j = i + 1; j < MAX_VERTICES; j++) {
             edges[k].source = i;
             edges[k].destination = j;
-            
-            if (grafo->edge[i][j]) {
-                edges[k].weight = grafo->edge_weight[i][j];
-            } else {
-                edges[k].weight = -1;
-            }
+            edges[k].weight = grafo->edge[i][j] ? grafo->edge_weight[i][j] : -1;
             k++;
         }
     }
-    
+
+    edges[k].source = -1;
+    edges[k].destination = -1;
+    edges[k].weight = -1;
+
     return edges;
 }
 
@@ -103,7 +103,13 @@ int compareEdges(const void *a, const void *b) {
  * Ordena apenas até o sentinel (source == -1)
  */
 void sortEdges(Aresta *edges) {
-    int total = MAX_VERTICES * MAX_VERTICES;
+    if (!edges) return;
+
+    int total = 0;
+    while (total < MAX_EDGES && edges[total].source != -1) {
+        total++;
+    }
+
     qsort(edges, total, sizeof(Aresta), compareEdges);
 }
 
