@@ -49,16 +49,28 @@ bool addWeightedEdge(Grafo *grafo, int source, int destination, int weight) {
 Aresta* fillEdges(Grafo *grafo) {
     if (!grafo) return NULL;
 
-    int total = MAX_EDGES + 1; // +1 for sentinel
-    Aresta *edges = calloc(total, sizeof(Aresta));
+    int count = 0;
+    for (int i = 0; i < MAX_VERTICES; i++) {
+        for (int j = i + 1; j < MAX_VERTICES; j++) {
+            if (grafo->edge[i][j]) {
+                count++;
+            }
+        }
+    }
+
+    Aresta *edges = calloc(count + 1, sizeof(Aresta));
     if (!edges) return NULL;
 
     int k = 0;
     for (int i = 0; i < MAX_VERTICES; i++) {
         for (int j = i + 1; j < MAX_VERTICES; j++) {
+            if (!grafo->edge[i][j]) {
+                continue;
+            }
+
             edges[k].source = i;
             edges[k].destination = j;
-            edges[k].weight = grafo->edge[i][j] ? grafo->edge_weight[i][j] : -1;
+            edges[k].weight = grafo->edge_weight[i][j];
             k++;
         }
     }
